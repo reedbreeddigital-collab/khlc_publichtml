@@ -217,3 +217,47 @@ export async function apiRequest<T>(
   }
   return data as T;
 }
+
+export interface RegistrationAvailability {
+  open: boolean;
+  message: string;
+  deadline?: string;
+}
+
+export async function getRegistrationAvailability(): Promise<RegistrationAvailability> {
+  const base = getApiBase();
+  if (!base) {
+    return {
+      open: true,
+      message: "Registration for Evolve 8.0 is currently closed.",
+    };
+  }
+  try {
+    const res = await fetch(`${base}/api/v1/evolve/registration-status`, {
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error("Failed to fetch registration status");
+    const json = await res.json();
+    return json?.data || { open: true, message: "" };
+  } catch {
+    return {
+      open: true,
+      message: "Registration for Evolve 8.0 is currently closed.",
+    };
+  }
+}
+
+export async function updateRegistrationAvailability(
+  availability: RegistrationAvailability,
+  token: string
+): Promise<RegistrationAvailability> {
+  const res = await apiRequest<{ data: RegistrationAvailability }>(
+    "/api/v1/admin/evolve/registration-status",
+    {
+      method: "PATCH",
+      token,
+      body: availability,
+    }
+  );
+  return res.data;
+}

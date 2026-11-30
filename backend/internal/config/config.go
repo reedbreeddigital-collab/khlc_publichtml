@@ -32,6 +32,8 @@ func Load() Config {
 		".env",
 		filepath.Join("..", ".env.local"),
 		filepath.Join("..", ".env"),
+		filepath.Join("..", "..", ".env.local"),
+		filepath.Join("..", "..", ".env"),
 	)
 
 	adminPass := getEnv("ADMIN_PASSWORD", "KHLC-Evolve8!")

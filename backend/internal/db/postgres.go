@@ -240,6 +240,17 @@ func Migrate(ctx context.Context, unpooledURL, fallbackPooledURL string) error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_project_submissions_ref ON project_submissions (reference_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_project_submissions_status ON project_submissions (status, total_marks DESC)`,
+		`CREATE TABLE IF NOT EXISTS evolve_settings (
+			key TEXT PRIMARY KEY,
+			value JSONB NOT NULL,
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`INSERT INTO evolve_settings (key, value, updated_at)
+		VALUES (
+			'registration_availability',
+			'{"open": true, "message": "Registration for Evolve 8.0 is currently closed. For enquiries or late registration assistance, please contact Kingshouse Learning Centre.", "deadline": ""}'::jsonb,
+			NOW()
+		) ON CONFLICT (key) DO NOTHING`,
 	}
 
 	for _, stmt := range statements {

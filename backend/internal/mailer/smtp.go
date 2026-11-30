@@ -92,6 +92,20 @@ func (m *Mailer) SendEvolveRegistrationEmail(ctx context.Context, data EvolveReg
 	return m.sendMultipart(ctx, to, subject, plainBody, htmlBody)
 }
 
+// SendTestEmail sends a simple diagnostic email to verify SMTP delivery.
+func (m *Mailer) SendTestEmail(ctx context.Context, to string) error {
+	if !m.IsConfigured() {
+		return fmt.Errorf("SMTP mailer is not configured")
+	}
+	to = strings.TrimSpace(to)
+	if to == "" || !strings.Contains(to, "@") {
+		return fmt.Errorf("invalid recipient email")
+	}
+	plain := "This is a test email from the Kingshouse Learning Centre Evolve 8.0 system.\nIf you received this, SMTP delivery is working."
+	htmlBody := "<html><body style=\"font-family:Arial,sans-serif;\"><h2>Evolve 8.0 SMTP Test</h2><p>This is a test email from the Kingshouse Learning Centre Evolve 8.0 system.</p><p>If you received this, SMTP delivery is working.</p></body></html>"
+	return m.sendMultipart(ctx, to, "Evolve 8.0 SMTP Test Email", plain, htmlBody)
+}
+
 func (m *Mailer) sendMultipart(ctx context.Context, to, subject, plainBody, htmlBody string) error {
 	boundary := fmt.Sprintf("khlc-ev8-%d", time.Now().UnixNano())
 	var msg bytes.Buffer

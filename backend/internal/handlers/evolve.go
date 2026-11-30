@@ -72,6 +72,13 @@ type EvolveRegistration struct {
 	CreatedAt          time.Time          `json:"createdAt"`
 }
 
+// RegistrationAvailability captures whether Evolve 8.0 registration is open to schools.
+type RegistrationAvailability struct {
+	Open     bool   `json:"open"`
+	Message  string `json:"message"`
+	Deadline string `json:"deadline,omitempty"`
+}
+
 // EvolveHandler manages Evolve 8.0 registrations, automatic student provisioning, and confirmation emails.
 type EvolveHandler struct {
 	pool          *pgxpool.Pool
@@ -80,6 +87,7 @@ type EvolveHandler struct {
 	logger        *slog.Logger
 	mu            sync.RWMutex
 	registrations []EvolveRegistration
+	availability  RegistrationAvailability
 }
 
 // NewEvolveHandler constructs a new EvolveHandler backed by Postgres (when pool != nil) or in-memory storage.
@@ -91,7 +99,95 @@ func NewEvolveHandler(pool ...*pgxpool.Pool) *EvolveHandler {
 	return &EvolveHandler{
 		pool:          p,
 		registrations: make([]EvolveRegistration, 0),
+		availability: RegistrationAvailability{
+			Open:    true,
+			Message: "Registration for Evolve 8.0 is currently closed. For enquiries or late registration assistance, please contact Kingshouse Learning Centre.",
+		},
 	}
+}
+
+func (h *EvolveHandler) getAvailability(ctx context.Context) RegistrationAvailability {
+	if h.pool == nil {
+		h.mu.RLock()
+		defer h.mu.RUnlock()
+		return h.availability
+	}
+
+	var valBytes []byte
+	err := h.pool.QueryRow(ctx, `SELECT value FROM evolve_settings WHERE key = 'registration_availability'`).Scan(&valBytes)
+	if err != nil {
+		h.mu.RLock()
+		defer h.mu.RUnlock()
+		return h.availability
+	}
+
+	var res RegistrationAvailability
+	if err := json.Unmarshal(valBytes, &res); err != nil {
+		h.mu.RLock()
+		defer h.mu.RUnlock()
+		return h.availability
+	}
+	return res
+}
+
+func (h *EvolveHandler) setAvailability(ctx context.Context, avail RegistrationAvailability) error {
+	h.mu.Lock()
+	h.availability = avail
+	h.mu.Unlock()
+
+	if h.pool == nil {
+		return nil
+	}
+
+	valBytes, err := json.Marshal(avail)
+	if err != nil {
+		return err
+	}
+
+	_, err = h.pool.Exec(ctx, `
+		INSERT INTO evolve_settings (key, value, updated_at)
+		VALUES ('registration_availability', $1::jsonb, NOW())
+		ON CONFLICT (key) DO UPDATE
+		SET value = EXCLUDED.value, updated_at = NOW()
+	`, string(valBytes))
+	return err
+}
+
+// GetRegistrationStatus handles GET /api/v1/evolve/registration-status (public).
+func (h *EvolveHandler) GetRegistrationStatus(w http.ResponseWriter, r *http.Request) {
+	avail := h.getAvailability(r.Context())
+	writeJSON(w, http.StatusOK, map[string]any{
+		"data": avail,
+	})
+}
+
+// UpdateRegistrationStatus handles PATCH /api/v1/admin/evolve/registration-status (admin protected).
+func (h *EvolveHandler) UpdateRegistrationStatus(w http.ResponseWriter, r *http.Request) {
+	var req RegistrationAvailability
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{
+			"error": "invalid JSON payload",
+		})
+		return
+	}
+
+	req.Message = strings.TrimSpace(req.Message)
+	if req.Message == "" {
+		req.Message = "Registration for Evolve 8.0 is currently closed. For enquiries or late registration assistance, please contact Kingshouse Learning Centre."
+	}
+	req.Deadline = strings.TrimSpace(req.Deadline)
+
+	if err := h.setAvailability(r.Context(), req); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{
+			"error": "failed to update registration availability",
+		})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"message": "registration availability updated successfully",
+		"data":    req,
+	})
 }
 
 // WithQuizStore enables automatic student account creation (Exam ID + 6-digit PIN) on registration.
@@ -115,6 +211,18 @@ var validEvolveTracks = map[string]bool{
 
 // CreateRegistration handles POST /api/v1/evolve/registrations.
 func (h *EvolveHandler) CreateRegistration(w http.ResponseWriter, r *http.Request) {
+	avail := h.getAvailability(r.Context())
+	if !avail.Open {
+		msg := avail.Message
+		if strings.TrimSpace(msg) == "" {
+			msg = "Registration for Evolve 8.0 is currently closed."
+		}
+		writeJSON(w, http.StatusForbidden, map[string]string{
+			"error": msg,
+		})
+		return
+	}
+
 	var req EvolveRegistration
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{
@@ -261,7 +369,7 @@ func (h *EvolveHandler) CreateRegistration(w http.ResponseWriter, r *http.Reques
 				PinCode:   g.PinCode,
 			})
 		}
-		mailCtx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		mailCtx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 		err := h.mailer.SendEvolveRegistrationEmail(mailCtx, mailer.EvolveRegistrationEmailData{
 			ReferenceID:     req.ReferenceID,
 			SchoolName:      req.SchoolName,
@@ -274,7 +382,7 @@ func (h *EvolveHandler) CreateRegistration(w http.ResponseWriter, r *http.Reques
 		})
 		cancel()
 		if err != nil {
-			emailNote = "Registration saved, but email delivery failed — please copy or print your credentials below."
+			emailNote = fmt.Sprintf("Registration saved, but email delivery to %s failed: %v", req.Email, err)
 			if h.logger != nil {
 				h.logger.Warn("failed to dispatch Evolve registration email",
 					"ref", req.ReferenceID,
@@ -284,6 +392,20 @@ func (h *EvolveHandler) CreateRegistration(w http.ResponseWriter, r *http.Reques
 			}
 		} else {
 			emailSent = true
+			if h.logger != nil {
+				h.logger.Info("dispatched Evolve registration confirmation email",
+					"ref", req.ReferenceID,
+					"recipient", req.Email,
+				)
+			}
+		}
+	} else if req.Email != "" {
+		emailNote = "Email dispatch is not configured on this backend (missing SMTP_PASS). Please copy or print your credentials below."
+		if h.logger != nil {
+			h.logger.Warn("skipped Evolve registration email dispatch: SMTP mailer not configured",
+				"ref", req.ReferenceID,
+				"recipient", req.Email,
+			)
 		}
 	}
 

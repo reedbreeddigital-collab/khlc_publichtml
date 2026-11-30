@@ -33,26 +33,52 @@ body {
 }
 
 @media print {
-  body:has(#evolve-registration-slip) * {
-    visibility: hidden !important;
+  @page {
+    margin: 10mm;
+    size: portrait;
   }
-  body:has(#evolve-registration-slip) #evolve-registration-slip,
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  /* Collapse non-slip sections from document flow to prevent trailing blank pages */
+  body:has(#evolve-registration-slip) > *:not(:has(#evolve-registration-slip)),
+  body:has(#evolve-registration-slip) main > *:not(:has(#evolve-registration-slip)),
+  body:has(#evolve-registration-slip) section > *:not(:has(#evolve-registration-slip)),
+  body:has(#evolve-registration-slip) header,
+  body:has(#evolve-registration-slip) nav,
+  body:has(#evolve-registration-slip) footer,
+  body:has(#evolve-registration-slip) .no-print,
+  .no-print {
+    display: none !important;
+  }
+
+  body:has(#evolve-registration-slip) {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(#evolve-registration-slip) #evolve-registration-slip {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 18px !important;
+    border: 2px solid #000000 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    page-break-inside: avoid;
+  }
+
   body:has(#evolve-registration-slip) #evolve-registration-slip * {
-    visibility: visible !important;
     color: #000000 !important;
     background: #ffffff !important;
     box-shadow: none !important;
-  }
-  body:has(#evolve-registration-slip) #evolve-registration-slip {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 20px !important;
-    border: 2px solid #000000 !important;
-  }
-  body:has(#evolve-registration-slip) .no-print {
-    display: none !important;
   }
 }

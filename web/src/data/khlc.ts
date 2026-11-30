@@ -32,10 +32,10 @@ export const navLinks = [
   { label: "About Us", href: "/#about" },
   { label: "For Schools", href: "/#for-schools" },
   { label: "Our Programs", href: "/#programs" },
-  { label: "Evolve 8.0", href: "/evolve" },
-  { label: "Projects & Impact", href: "/#projects" },
+  { label: "Our Impact", href: "/#impact" },
+  { label: "Projects & Events", href: "/#projects" },
   { label: "Resources", href: "/#resources" },
-  { label: "Contact Us", href: "/#contact" },
+  { label: "Evolve 8.0", href: "/evolve" },
 ];
 
 export const impactStats = [

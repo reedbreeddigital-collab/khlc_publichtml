@@ -47,6 +47,8 @@ import {
   type AdminAttemptView,
   type CompetitionLevel,
   type QuizStatus,
+  type RegistrationAvailability,
+  updateRegistrationAvailability,
 } from "@/lib/quizApi";
 import type {
   ProjectSubmission,
@@ -158,6 +160,10 @@ interface AdminContextValue {
     }
   ) => Promise<void>;
   exportSubscribersCsv: () => void;
+  registrationAvailability: RegistrationAvailability;
+  handleUpdateRegistrationAvailability: (
+    avail: RegistrationAvailability
+  ) => Promise<void>;
 }
 
 const AdminContext = createContext<AdminContextValue | null>(null);
@@ -219,6 +225,12 @@ export default function AdminProvider({
   const [attempts, setAttempts] = useState<AdminAttemptView[]>([]);
   const [projects, setProjects] = useState<ProjectSubmission[]>([]);
   const [subscribers, setSubscribers] = useState<NewsletterSubscriber[]>([]);
+  const [registrationAvailability, setRegistrationAvailability] =
+    useState<RegistrationAvailability>({
+      open: true,
+      message:
+        "Registration for Evolve 8.0 is currently closed. For enquiries or late registration assistance, please contact Kingshouse Learning Centre.",
+    });
 
   const apiBase = getApiBase();
 
@@ -256,12 +268,15 @@ export default function AdminProvider({
       const activeToken = tokenOverride ?? adminToken;
       setSyncing(true);
       try {
-        const [healthRes, leadsRes, enqRes, evolveRes] =
+        const [healthRes, leadsRes, enqRes, evolveRes, regStatusRes] =
           await Promise.allSettled([
             fetch(`${apiBase}/api/v1/health`, { cache: "no-store" }),
             fetch(`${apiBase}/api/v1/crm/leads`, { cache: "no-store" }),
             fetch(`${apiBase}/api/v1/enquiries`, { cache: "no-store" }),
             fetch(`${apiBase}/api/v1/evolve/registrations`, {
+              cache: "no-store",
+            }),
+            fetch(`${apiBase}/api/v1/evolve/registration-status`, {
               cache: "no-store",
             }),
           ]);
@@ -290,6 +305,13 @@ export default function AdminProvider({
         if (evolveRes.status === "fulfilled" && evolveRes.value.ok) {
           const json = await evolveRes.value.json();
           setLiveEvolveRegs(json.data || []);
+        }
+
+        if (regStatusRes.status === "fulfilled" && regStatusRes.value.ok) {
+          const json = await regStatusRes.value.json();
+          if (json?.data) {
+            setRegistrationAvailability(json.data);
+          }
         }
 
         if (activeToken) {
@@ -671,6 +693,14 @@ export default function AdminProvider({
     URL.revokeObjectURL(url);
   };
 
+  const handleUpdateRegistrationAvailability = async (
+    avail: RegistrationAvailability
+  ) => {
+    if (!adminToken) throw new Error("Admin session expired");
+    const updated = await updateRegistrationAvailability(avail, adminToken);
+    setRegistrationAvailability(updated);
+  };
+
   if (!authChecked) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#100038] px-4 py-12 text-white">
@@ -878,6 +908,8 @@ export default function AdminProvider({
         handleResetAttempt,
         handleReviewProject,
         exportSubscribersCsv,
+        registrationAvailability,
+        handleUpdateRegistrationAvailability,
       }}
     >
       <div className="flex min-h-screen bg-[#f4f3fa] text-[#0d002b]">

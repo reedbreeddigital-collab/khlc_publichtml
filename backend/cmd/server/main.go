@@ -83,6 +83,7 @@ func main() {
 	mux.HandleFunc("POST /api/v1/enquiries", enquiryHandler.CreateEnquiry)
 	mux.HandleFunc("GET /api/v1/enquiries", enquiryHandler.ListEnquiries)
 	mux.HandleFunc("POST /api/v1/newsletter", enquiryHandler.SubscribeNewsletter)
+	mux.HandleFunc("GET /api/v1/evolve/registration-status", evolveHandler.GetRegistrationStatus)
 	mux.HandleFunc("POST /api/v1/evolve/registrations", evolveHandler.CreateRegistration)
 	mux.HandleFunc("GET /api/v1/evolve/registrations", evolveHandler.ListRegistrations)
 	mux.HandleFunc("GET /api/v1/evolve/registrar/dashboard", evolveHandler.RegistrarDashboard)
@@ -107,6 +108,7 @@ func main() {
 
 	// Admin Auth & Protected Management
 	mux.HandleFunc("POST /api/v1/admin/login", quizHandler.AdminLogin)
+	mux.HandleFunc("PATCH /api/v1/admin/evolve/registration-status", protectAdmin(evolveHandler.UpdateRegistrationStatus))
 	mux.HandleFunc("GET /api/v1/admin/newsletter", protectAdmin(enquiryHandler.ListSubscribers))
 	mux.HandleFunc("GET /api/v1/admin/projects", protectAdmin(projectHandler.ListProjects))
 	mux.HandleFunc("PATCH /api/v1/admin/projects/{id}", protectAdmin(projectHandler.ReviewProject))
@@ -147,6 +149,9 @@ func main() {
 			"env", cfg.Env,
 			"allowed_origin", cfg.AllowedOrigin,
 			"postgres_enabled", pool != nil,
+			"smtp_configured", smtpMailer.IsConfigured(),
+			"smtp_host", cfg.SMTPHost,
+			"smtp_user", cfg.SMTPUser,
 		)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logger.Error("server error", "err", err)

@@ -13,6 +13,11 @@ import {
   Copy,
   Check,
   Laptop,
+  Lock,
+  Calendar,
+  MessageCircle,
+  Phone,
+  AlertCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { khlcContact } from "@/data/khlc";
@@ -21,7 +26,11 @@ import {
   type EvolveCategory,
   type EvolvePath,
 } from "@/data/evolve";
-import { getApiBase } from "@/lib/quizApi";
+import {
+  getApiBase,
+  getRegistrationAvailability,
+  type RegistrationAvailability,
+} from "@/lib/quizApi";
 
 export type RegistrationTrack = "both" | "test" | "project";
 
@@ -48,12 +57,41 @@ interface GeneratedStudentCredential {
 interface EvolveRegistrationFormProps {
   preselectedTheme?: string;
   preselectedTrack?: RegistrationTrack;
+  initialAvailability?: RegistrationAvailability;
 }
 
 export default function EvolveRegistrationForm({
   preselectedTheme,
   preselectedTrack,
+  initialAvailability,
 }: EvolveRegistrationFormProps) {
+  const [availability, setAvailability] = useState<RegistrationAvailability>(
+    initialAvailability || {
+      open: true,
+      message: "Registration for Evolve 8.0 is currently closed.",
+    }
+  );
+  const [loadingAvailability, setLoadingAvailability] = useState(
+    !initialAvailability
+  );
+
+  useEffect(() => {
+    let active = true;
+    getRegistrationAvailability()
+      .then((avail) => {
+        if (active) {
+          setAvailability(avail);
+          setLoadingAvailability(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoadingAvailability(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const [track, setTrack] = useState<RegistrationTrack>(
     preselectedTrack || "both"
   );
@@ -186,6 +224,12 @@ export default function EvolveRegistrationForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!availability.open) {
+      setSubmitError(
+        availability.message || "Registration for Evolve 8.0 is currently closed."
+      );
+      return;
+    }
     setSubmitting(true);
     setSubmitError("");
     setBackendSynced(false);
@@ -251,8 +295,14 @@ export default function EvolveRegistrationForm({
         }
         setBackendSynced(true);
       } catch {
-        // Gracefully fall back to WhatsApp / Email handoff if API is unreachable
+        setEmailNote(
+          "Backend API was not reachable at http://localhost:8080. Registration recorded locally in browser memory — confirmation email was not dispatched. Ensure the Go backend server is running."
+        );
       }
+    } else {
+      setEmailNote(
+        "API URL not configured. Registration recorded locally — confirmation email was not dispatched."
+      );
     }
 
     setReferenceId(confirmedRef);
@@ -635,6 +685,55 @@ export default function EvolveRegistrationForm({
           >
             <span>Edit Registration Details</span>
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!loadingAvailability && !availability.open && !submitted) {
+    return (
+      <div className="rounded-3xl border border-[#3b00b3]/20 bg-white p-6 sm:p-10 shadow-[0_24px_60px_rgba(13,0,43,0.08)] text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 border border-red-200">
+          <Lock className="h-7 w-7" />
+        </div>
+        <span className="mt-4 inline-block text-[11px] font-extrabold uppercase tracking-[0.16em] text-red-600">
+          Official Notice
+        </span>
+        <h3 className="mt-1 text-2xl font-extrabold text-[#0d002b]">
+          Registration for Evolve 8.0 Is Currently Closed
+        </h3>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-gray-600">
+          {availability.message ||
+            "Registration for Evolve 8.0 is currently closed. For enquiries, late entry requests, or school accreditation, please contact the Kingshouse Learning Centre competition desk directly."}
+        </p>
+
+        {availability.deadline && (
+          <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-bold text-gray-700">
+            <Calendar className="h-4 w-4 text-[#3b00b3]" />
+            <span>Registration Window / Deadline: {availability.deadline}</span>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={khlcContact.whatsappUrl(
+              "Hello Kingshouse Evolve Desk, our school would like to enquire about Evolve 8.0 registration availability."
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#9dff13] px-5 py-3 text-xs font-extrabold text-[#0d002b] hover:bg-[#38e0ff] transition-colors shadow-sm"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Chat Evolve Desk on WhatsApp</span>
+          </a>
+
+          <a
+            href={`tel:${khlcContact.phones[0].raw}`}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#3b00b3]/20 bg-white px-5 py-3 text-xs font-extrabold text-[#0d002b] hover:bg-gray-50 transition-colors"
+          >
+            <Phone className="h-4 w-4 text-[#3b00b3]" />
+            <span>Call {khlcContact.phones[0].display}</span>
+          </a>
         </div>
       </div>
     );

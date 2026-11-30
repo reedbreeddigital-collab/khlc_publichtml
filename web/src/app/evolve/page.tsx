@@ -61,7 +61,6 @@ const evolveNav = [
   { label: "SDG Themes", href: "#themes" },
   { label: "Guidelines", href: "#guidelines" },
   { label: "Timeline", href: "#timeline" },
-  { label: "Register", href: "#register" },
 ];
 
 const riseUp = {
@@ -205,12 +204,6 @@ export default function EvolvePage() {
                 </a>
               ))}
               <Link
-                href="/evolve/quiz"
-                className="text-sm font-bold text-[#38e0ff] transition-colors hover:text-[#9dff13]"
-              >
-                Online Test
-              </Link>
-              <Link
                 href="/evolve/projects"
                 className="text-sm font-bold text-white/90 transition-colors hover:text-[#9dff13]"
               >
@@ -292,6 +285,13 @@ export default function EvolvePage() {
                   >
                     Official National Results
                   </Link>
+                  <a
+                    href="#register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg bg-[#9dff13] px-3 py-2.5 text-center text-xs font-extrabold text-[#0d002b]"
+                  >
+                    Register School Now →
+                  </a>
                   <Link
                     href="/"
                     className="rounded-lg px-2 py-2 text-sm font-medium text-[#38e0ff]"
