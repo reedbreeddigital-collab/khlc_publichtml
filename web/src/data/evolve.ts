@@ -25,10 +25,10 @@ export const evolveMeta = {
 export const phase1Details = {
   fee: "Open to all schools",
   maxScore: "1,000 points",
-  passMark: "700 (70%)",
+  passMark: "800 (80%)",
   quotaPerLevel: "Up to 3 pupils per level per school",
   tieBreaker: "Faster completion time ranks higher",
-  testWindow: "21 – 28 November 2026",
+  testWindow: "22 January 2026",
   levels: [
     {
       id: "junior",
@@ -167,15 +167,46 @@ export const judgingCriteria = [
 ];
 
 export const evolveTimeline = [
-  { date: "22 Oct 2026", title: "Registration Opens", detail: "Schools, instructors, and pupils register for Phase 1 & Project Track." },
-  { date: "14 Nov 2026", title: "Registration Closes", detail: "Pupil counts per level and school confirmed; finalist quotas set." },
-  { date: "14 – 20 Nov 2026", title: "Test Preparation", detail: "Test links, supervision guides sent, and school test days confirmed." },
-  { date: "21 – 28 Nov 2026", title: "National Online Test Window", detail: "One-week national sitting across Junior, Intermediate, and Senior levels." },
-  { date: "28 Nov – 2 Dec 2026", title: "Scoring & National Rankings", detail: "Scores out of 1,000 released (700 pass mark) with national rankings." },
-  { date: "Early Dec 2026", title: "Project Proposal Deadline", detail: "Schools submit their 5-pupil team proposal (Coding, AI, or Robotics)." },
-  { date: "Mid-Jan 2027", title: "Instructor Proposal Feedback", detail: "Kingshouse instructors send actionable feedback to every participating school." },
-  { date: "Jan – Feb 2027", title: "Team Build Period", detail: "Teams of 5 design, build, test, and document their working projects." },
-  { date: "Late Feb 2027", title: "3-Minute Project Video Deadline", detail: "Final demo videos (max 3 mins) submitted showcasing finished work." },
-  { date: "March 2027", title: "Video Judging & Finalists", detail: "Judges score entries out of 100 marks and select top teams for live finals." },
-  { date: "2027 Finals", title: "Live Grand Finals in Lagos", detail: "Live finals for Test & Project finalists in Lagos (250+ laptops)." },
+  {
+    date: "30 Nov – 4 Dec",
+    title: "Mock Test",
+    detail:
+      "Practice test window for registered pupils to verify exam login codes, test devices, and internet connectivity.",
+  },
+  {
+    date: "4 Dec",
+    title: "Registration Closes",
+    detail:
+      "Final deadline for all school registrations, pupil roster submissions, and team entries.",
+  },
+  {
+    date: "22 January, 2026",
+    title: "National Online Test Window",
+    detail:
+      "Official national online sitting across Junior (P4–P6), Intermediate (JSS1–JSS3), and Senior (SS1–SS3) levels.",
+  },
+  {
+    date: "Score: 800",
+    title: "Scoring & Rankings",
+    detail:
+      "Scores released out of 1,000 points. The pass mark benchmark is 800 (80%) for national rankings and qualification.",
+  },
+  {
+    date: "Entry Closes 5 Feb 2026",
+    title: "3-Minute Project Video Deadline",
+    detail:
+      "Final 3-minute project demonstration videos submitted via the Teacher Portal showcasing the finished working solution.",
+  },
+  {
+    date: "March",
+    title: "Video Judging",
+    detail:
+      "Expert panel evaluates project videos on technical execution, innovation, and impact to select grand finalists.",
+  },
+  {
+    date: "Lagos Finals",
+    title: "Live Grand Finals in Lagos",
+    detail:
+      "Live grand finals in Lagos for top test pupils and project teams with ₦300k, ₦200k & ₦100k cash prizes.",
+  },
 ];

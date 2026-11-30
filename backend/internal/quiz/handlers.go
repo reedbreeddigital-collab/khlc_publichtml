@@ -196,7 +196,7 @@ func (h *Handler) CreateQuiz(w http.ResponseWriter, r *http.Request) {
 	}
 	passMark := req.PassMark
 	if passMark <= 0 {
-		passMark = 700
+		passMark = 800
 	}
 	edition := strings.TrimSpace(req.Edition)
 	if edition == "" {
@@ -1164,7 +1164,7 @@ func (h *Handler) finalizeAttempt(r *http.Request, qz *Quiz, att *QuizAttempt, e
 	// Load authoritative answer key strictly server-side
 	level := ""
 	maxScore := 1000
-	passMark := 700
+	passMark := 800
 	if qz != nil {
 		level = qz.Level
 		if qz.MaxScore > 0 {

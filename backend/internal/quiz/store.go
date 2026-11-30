@@ -543,7 +543,7 @@ func (m *MemoryStore) BuildPublicResults(ctx context.Context, filterLevel, query
 	for _, lvl := range levels {
 		lr := LevelResults{
 			Level:       lvl,
-			PassMark:    700,
+			PassMark:    800,
 			MaxScore:    1000,
 			Podium:      make([]LeaderboardEntry, 0),
 			Leaderboard: make([]LeaderboardEntry, 0),

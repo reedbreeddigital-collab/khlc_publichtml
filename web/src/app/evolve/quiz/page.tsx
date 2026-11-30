@@ -357,7 +357,7 @@ export default function EvolveQuizPortalPage() {
                   </p>
                   <p className="mt-1 text-lg font-extrabold">1,000 Points</p>
                   <p className="text-[11px] text-white/60">
-                    Pass mark: 700 (70%)
+                    Pass mark: 800 (80%)
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
@@ -1035,7 +1035,7 @@ export default function EvolveQuizPortalPage() {
                   attempt.passed ? "text-emerald-600" : "text-amber-700"
                 }`}
               >
-                {attempt.passed ? "Passed (≥700)" : "Recorded"}
+                {attempt.passed ? "Passed (≥800)" : "Recorded"}
               </p>
             </div>
           </div>

@@ -50,7 +50,7 @@ func TestQuizEngineEndToEndFlow(t *testing.T) {
 		"startsAt":        starts,
 		"endsAt":          ends,
 		"maxScore":        1000,
-		"passMark":        700,
+		"passMark":        800,
 		"status":          "live",
 	})
 	qReq := httptest.NewRequest(http.MethodPost, "/api/v1/admin/quizzes", bytes.NewReader(quizPayload))
@@ -192,14 +192,14 @@ func TestQuizEngineEndToEndFlow(t *testing.T) {
 		return subResp.Attempt
 	}
 
-	attSlow := runStudentSitting(sSlow, "333444", 1, 600) // 3/4 = 750/1000 in 600s
-	attFast := runStudentSitting(sFast, "111222", 1, 240) // 3/4 = 750/1000 in 240s
+	attSlow := runStudentSitting(sSlow, "333444", 0, 600) // 4/4 = 1000/1000 in 600s
+	attFast := runStudentSitting(sFast, "111222", 0, 240) // 4/4 = 1000/1000 in 240s
 
-	if attFast.ScoreOutOf1000 != 750 || !attFast.Passed {
-		t.Fatalf("expected 750/1000 passed, got %d (passed=%v)", attFast.ScoreOutOf1000, attFast.Passed)
+	if attFast.ScoreOutOf1000 != 1000 || !attFast.Passed {
+		t.Fatalf("expected 1000/1000 passed, got %d (passed=%v)", attFast.ScoreOutOf1000, attFast.Passed)
 	}
-	if attSlow.ScoreOutOf1000 != 750 || !attSlow.Passed {
-		t.Fatalf("expected 750/1000 passed, got %d (passed=%v)", attSlow.ScoreOutOf1000, attSlow.Passed)
+	if attSlow.ScoreOutOf1000 != 1000 || !attSlow.Passed {
+		t.Fatalf("expected 1000/1000 passed, got %d (passed=%v)", attSlow.ScoreOutOf1000, attSlow.Passed)
 	}
 
 	// 5. Before publishing, public results should show resultsPublished=false and empty leaderboard

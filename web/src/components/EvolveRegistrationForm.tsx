@@ -991,8 +991,8 @@ export default function EvolveRegistrationForm({
               </span>
               <p className="mt-0.5 text-xs text-gray-500">
                 Each school may register up to 3 pupils per level (Junior P4–P6,
-                Intermediate JSS1–JSS3, Senior SS1–SS3). Test window: 21–28 Nov
-                2026.
+                Intermediate JSS1–JSS3, Senior SS1–SS3). Test window: 22 January 2026
+                (Mock test: 30 Nov – 4 Dec).
               </p>
             </div>
             <button

@@ -253,7 +253,7 @@ func buildPlainText(data EvolveRegistrationEmailData, quizURL, projectsURL, resu
 
 	if data.Track == "both" || data.Track == "project" {
 		b.WriteString("PHASE 2 PROJECT TRACK PORTAL\n")
-		b.WriteString("Submit your 6-section proposal and 3-minute demo video using your Reference ID & Teacher PIN:\n")
+		b.WriteString("Submit your 3-minute demo video using your Reference ID & Teacher PIN:\n")
 		b.WriteString(projectsURL + "\n\n")
 	}
 
@@ -322,7 +322,7 @@ func buildHTML(data EvolveRegistrationEmailData, quizURL, projectsURL, resultsUR
 			</p>
 			<div style="background:#faf6ff;border:1.5px solid #d4c5f9;border-radius:12px;padding:16px 20px;margin:18px 0;">
 				<h3 style="margin:0 0 6px;font-size:12px;color:#3b00b3;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;">Teacher &amp; Registrar Phase 2 Portal Login</h3>
-				<p style="margin:0 0 10px;font-size:12px;color:#4b5563;">Use these credentials to log in at <a href="%s" style="color:#3b00b3;font-weight:700;">%s</a> to submit project proposals and update student Phase 2 video links.</p>
+				<p style="margin:0 0 10px;font-size:12px;color:#4b5563;">Use these credentials to log in at <a href="%s" style="color:#3b00b3;font-weight:700;">%s</a> to submit project videos and update student Phase 2 video links.</p>
 				<table cellpadding="0" cellspacing="0" style="font-size:13px;">
 					<tr>
 						<td style="padding-right:28px;"><span style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;">Reference ID</span><br/><strong style="font-family:monospace;font-size:15px;color:#0d002b;">%s</strong></td>
@@ -337,7 +337,7 @@ func buildHTML(data EvolveRegistrationEmailData, quizURL, projectsURL, resultsUR
 				<a href="%s" style="display:inline-block;margin:8px 0 0 0;border:1px solid #d1d5db;color:#0d002b;text-decoration:none;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;">View Official Results</a>
 			</div>
 			<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #f3f4f6;font-size:12px;color:#6b7280;">
-				Pass Mark: 700 / 1,000 (70%%) &middot; Ties are broken by faster completion time.<br/>
+				Pass Mark: 800 / 1,000 (80%%) &middot; Ties are broken by faster completion time.<br/>
 				Need assistance? Call or WhatsApp <strong>0913 938 6220</strong> / <strong>0913 938 6175</strong>.
 			</p>
 		</div>

@@ -115,7 +115,7 @@ export default function EvolveResultsPage() {
             Evolve 8.0 <span className="text-[#9dff13]">National Rankings</span>
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-white/75">
-            Official passing pupils scoring <strong>700 / 1,000 (70%)</strong>{" "}
+            Official passing pupils scoring <strong>800 / 1,000 (80%)</strong>{" "}
             and above across Junior, Intermediate, and Senior levels. Ties are
             ranked strictly by faster completion time.
           </p>
@@ -273,7 +273,7 @@ export default function EvolveResultsPage() {
             <p className="mx-auto mt-2 max-w-md text-xs sm:text-sm text-gray-500 leading-relaxed">
               Kingshouse Learning Centre publishes official national rankings
               here immediately after the sitting window verification is complete
-              (pass mark: 700 / 1,000, ties broken by faster completion time).
+              (pass mark: 800 / 1,000, ties broken by faster completion time).
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link

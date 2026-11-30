@@ -164,8 +164,7 @@ export default function EvolvePage() {
           <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
             <span>
               <strong className="font-extrabold">Evolve 8.0</strong>{" "}
-              Registration: 22 Oct – 14 Nov 2026 · National Online General Test
-              (Primary 4 to SS3) &amp; Coding, AI or Robotics Project Track.
+              Registration Closes: 4 Dec · National Online General Test: 22 Jan 2026 · Coding, AI or Robotics Project Track.
             </span>
             <a
               href="#register"
@@ -615,7 +614,7 @@ export default function EvolvePage() {
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-[#3b00b3] shrink-0" />
                     <span>
-                      Only passing pupils (700+) are nationally ranked within
+                      Only passing pupils (800+) are nationally ranked within
                       their level
                     </span>
                   </li>
@@ -1180,8 +1179,7 @@ export default function EvolvePage() {
               custom={0.18}
               className="mt-3 text-xs sm:text-sm text-white/75"
             >
-              From national registration in October 2026 to the Live Grand
-              Finals in Lagos in 2027.
+              From Mock Testing (30 Nov – 4 Dec) and National Testing on 22 Jan 2026 to the Live Grand Finals in Lagos.
             </motion.p>
           </motion.div>
 

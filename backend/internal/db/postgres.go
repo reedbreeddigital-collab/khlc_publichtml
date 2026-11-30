@@ -147,7 +147,7 @@ func Migrate(ctx context.Context, unpooledURL, fallbackPooledURL string) error {
 			starts_at TIMESTAMPTZ NOT NULL,
 			ends_at TIMESTAMPTZ NOT NULL,
 			max_score INTEGER NOT NULL DEFAULT 1000,
-			pass_mark INTEGER NOT NULL DEFAULT 700,
+			pass_mark INTEGER NOT NULL DEFAULT 800,
 			shuffle_questions BOOLEAN NOT NULL DEFAULT TRUE,
 			shuffle_options BOOLEAN NOT NULL DEFAULT FALSE,
 			status TEXT NOT NULL DEFAULT 'draft',
@@ -292,7 +292,7 @@ func SeedQuizDefaults(ctx context.Context, pool *pgxpool.Pool) error {
 	for _, q := range quizzes {
 		_, err := pool.Exec(ctx, `
 			INSERT INTO quizzes (id, title, edition, level, duration_minutes, starts_at, ends_at, max_score, pass_mark, shuffle_questions, shuffle_options, status, results_published)
-			VALUES ($1, $2, 'Evolve 8.0', $3, 30, $4, $5, 1000, 700, TRUE, FALSE, 'live', FALSE)
+			VALUES ($1, $2, 'Evolve 8.0', $3, 30, $4, $5, 1000, 800, TRUE, FALSE, 'live', FALSE)
 			ON CONFLICT (id) DO NOTHING
 		`, q.id, q.title, q.level, startsAt, endsAt)
 		if err != nil {

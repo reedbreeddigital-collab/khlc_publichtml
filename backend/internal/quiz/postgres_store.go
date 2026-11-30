@@ -790,7 +790,7 @@ func (p *PostgresStore) BuildPublicResults(ctx context.Context, filterLevel, que
 	for _, lvl := range levels {
 		lr := LevelResults{
 			Level:       lvl,
-			PassMark:    700,
+			PassMark:    800,
 			MaxScore:    1000,
 			Podium:      make([]LeaderboardEntry, 0),
 			Leaderboard: make([]LeaderboardEntry, 0),

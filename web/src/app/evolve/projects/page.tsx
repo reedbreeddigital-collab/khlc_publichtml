@@ -1363,7 +1363,7 @@ export default function EvolveProjectsPortalPage() {
             <div className="border-t border-gray-100 pt-6">
               <label className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#3b00b3]">
                 <Video className="h-4 w-4" />
-                <span>3-Minute Project Demo Video URL (Optional Now / Required by Late Feb)</span>
+                <span>3-Minute Project Demo Video URL (Entry Closes 5th February 2026)</span>
               </label>
               <p className="mt-1 text-xs text-gray-500">
                 Paste an unlisted YouTube, Google Drive (public view link), or
