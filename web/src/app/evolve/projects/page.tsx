@@ -774,14 +774,7 @@ export default function EvolveProjectsPortalPage() {
                   </span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => setAddStudentOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#100038] px-4 py-2.5 text-xs font-extrabold text-[#9dff13] hover:bg-[#3b00b3] hover:text-white transition-colors"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add Student to Roster</span>
-              </button>
+
             </div>
           )}
         </div>
@@ -949,9 +942,8 @@ export default function EvolveProjectsPortalPage() {
                   No students listed under {activeReg.referenceId} yet
                 </p>
                 <p className="mt-1 text-xs text-gray-500">
-                  Click <strong>&ldquo;Add Student to Roster&rdquo;</strong>{" "}
-                  above to register a student under your school and upload their
-                  Phase 2 video link.
+                  Students are automatically added during school registration.
+                  Contact the Evolve Desk if a student is missing from your roster.
                 </p>
               </div>
             ) : (
@@ -1493,6 +1485,7 @@ export default function EvolveProjectsPortalPage() {
         ) : null}
       </section>
 
+      <div className="pt-16" />
       <FooterSection />
     </main>
   );
