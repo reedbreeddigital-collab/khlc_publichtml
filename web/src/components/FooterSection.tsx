@@ -87,7 +87,7 @@ export default function FooterSection({ onSelectPathway }: FooterSectionProps) {
   };
 
   return (
-    <footer className="relative bg-[#100038] text-white">
+    <footer className="relative mt-20 bg-[#100038] text-white">
       {/* 1. Overlapping Partnership & Updates Banner */}
       <div className="relative z-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <motion.div

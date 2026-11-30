@@ -1485,7 +1485,6 @@ export default function EvolveProjectsPortalPage() {
         ) : null}
       </section>
 
-      <div className="pt-16" />
       <FooterSection />
     </main>
   );
