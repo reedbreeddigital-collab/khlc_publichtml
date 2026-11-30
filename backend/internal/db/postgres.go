@@ -109,8 +109,12 @@ func Migrate(ctx context.Context, unpooledURL, fallbackPooledURL string) error {
 			project_team JSONB NOT NULL DEFAULT '[]'::jsonb,
 			project_idea TEXT NOT NULL DEFAULT '',
 			ndpa_consent BOOLEAN NOT NULL DEFAULT FALSE,
+			access_pin TEXT NOT NULL DEFAULT '',
+			access_pin_hash TEXT NOT NULL DEFAULT '',
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
+		`ALTER TABLE evolve_registrations ADD COLUMN IF NOT EXISTS access_pin TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE evolve_registrations ADD COLUMN IF NOT EXISTS access_pin_hash TEXT NOT NULL DEFAULT ''`,
 		`CREATE TABLE IF NOT EXISTS crm_leads (
 			id TEXT PRIMARY KEY,
 			organization TEXT NOT NULL,

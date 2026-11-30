@@ -51,6 +51,8 @@ type GeneratedStudentCredential struct {
 type EvolveRegistration struct {
 	ID                 string             `json:"id"`
 	ReferenceID        string             `json:"referenceId"`
+	AccessPIN          string             `json:"accessPin"`
+	AccessPINHash      string             `json:"-"`
 	Track              string             `json:"track"` // both | test | project
 	SchoolName         string             `json:"schoolName"`
 	SchoolLocation     string             `json:"schoolLocation"`
@@ -263,6 +265,11 @@ func (h *EvolveHandler) CreateRegistration(w http.ResponseWriter, r *http.Reques
 	} else {
 		req.ReferenceID = strings.ToUpper(strings.TrimSpace(req.ReferenceID))
 	}
+	if strings.TrimSpace(req.AccessPIN) == "" {
+		req.AccessPIN = randomDigitsStr(6)
+	}
+	pinHashBytes := sha256.Sum256([]byte(req.AccessPIN))
+	req.AccessPINHash = hex.EncodeToString(pinHashBytes[:])
 	req.CreatedAt = now
 	if req.TestPupils == nil {
 		req.TestPupils = make([]EvolvePupil, 0)
@@ -276,18 +283,18 @@ func (h *EvolveHandler) CreateRegistration(w http.ResponseWriter, r *http.Reques
 		teamJSON, _ := json.Marshal(req.ProjectTeam)
 		_, err := h.pool.Exec(r.Context(), `
 			INSERT INTO evolve_registrations (
-				id, reference_id, track, school_name, school_location, school_address, school_type,
+				id, reference_id, access_pin, access_pin_hash, track, school_name, school_location, school_address, school_type,
 				coordinator_name, coordinator_role, phone, email, device_preference,
 				test_pupils, project_category, project_path, project_theme,
 				supervising_teacher, project_team, project_idea, ndpa_consent, created_at
 			) VALUES (
-				$1, $2, $3, $4, $5, $6, $7,
-				$8, $9, $10, $11, $12,
-				$13::jsonb, $14, $15, $16,
-				$17, $18::jsonb, $19, $20, $21
+				$1, $2, $3, $4, $5, $6, $7, $8, $9,
+				$10, $11, $12, $13, $14,
+				$15::jsonb, $16, $17, $18,
+				$19, $20::jsonb, $21, $22, $23
 			)
 		`,
-			req.ID, req.ReferenceID, req.Track, req.SchoolName, req.SchoolLocation, req.SchoolAddress, req.SchoolType,
+			req.ID, req.ReferenceID, req.AccessPIN, req.AccessPINHash, req.Track, req.SchoolName, req.SchoolLocation, req.SchoolAddress, req.SchoolType,
 			req.CoordinatorName, req.CoordinatorRole, req.Phone, req.Email, req.DevicePreference,
 			string(pupilsJSON), req.ProjectCategory, req.ProjectPath, req.ProjectTheme,
 			req.SupervisingTeacher, string(teamJSON), req.ProjectIdea, req.NDPAConsent, req.CreatedAt,
@@ -372,6 +379,7 @@ func (h *EvolveHandler) CreateRegistration(w http.ResponseWriter, r *http.Reques
 		mailCtx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 		err := h.mailer.SendEvolveRegistrationEmail(mailCtx, mailer.EvolveRegistrationEmailData{
 			ReferenceID:     req.ReferenceID,
+			AccessPIN:       req.AccessPIN,
 			SchoolName:      req.SchoolName,
 			CoordinatorName: req.CoordinatorName,
 			RecipientEmail:  req.Email,

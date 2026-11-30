@@ -62,6 +62,7 @@ type StudentCredential struct {
 // EvolveRegistrationEmailData holds details for the Evolve 8.0 coordinator confirmation email.
 type EvolveRegistrationEmailData struct {
 	ReferenceID     string
+	AccessPIN       string
 	SchoolName      string
 	CoordinatorName string
 	RecipientEmail  string
@@ -217,11 +218,23 @@ func buildPlainText(data EvolveRegistrationEmailData, quizURL, projectsURL, resu
 	b.WriteString(fmt.Sprintf("Dear %s,\n\n", data.CoordinatorName))
 	b.WriteString(fmt.Sprintf("Thank you for registering %s for Evolve 8.0 (Kingshouse Learning Centre)!\n\n", data.SchoolName))
 	b.WriteString(fmt.Sprintf("School Reference ID: %s\n", data.ReferenceID))
+	if data.AccessPIN != "" {
+		b.WriteString(fmt.Sprintf("Teacher Access PIN:  %s\n", data.AccessPIN))
+	}
 	b.WriteString(fmt.Sprintf("Participation Track: %s\n", strings.ToUpper(data.Track)))
 	if data.ProjectPath != "" {
 		b.WriteString(fmt.Sprintf("Project Track: %s — %s\n", data.ProjectPath, data.ProjectTheme))
 	}
 	b.WriteString("\n")
+
+	if data.AccessPIN != "" {
+		b.WriteString("TEACHER & REGISTRAR PHASE 2 LOGIN CREDENTIALS\n")
+		b.WriteString("--------------------------------------------------------\n")
+		b.WriteString(fmt.Sprintf("Portal: %s\n", projectsURL))
+		b.WriteString(fmt.Sprintf("Reference ID:      %s\n", data.ReferenceID))
+		b.WriteString(fmt.Sprintf("Teacher Access PIN: %s\n", data.AccessPIN))
+		b.WriteString("Use these credentials to log in, manage students, and upload Phase 2 student video links.\n\n")
+	}
 
 	if len(data.Students) > 0 {
 		b.WriteString("PHASE 1 NATIONAL ONLINE TEST — STUDENT LOGIN CREDENTIALS\n")
@@ -240,7 +253,7 @@ func buildPlainText(data EvolveRegistrationEmailData, quizURL, projectsURL, resu
 
 	if data.Track == "both" || data.Track == "project" {
 		b.WriteString("PHASE 2 PROJECT TRACK PORTAL\n")
-		b.WriteString("Submit your 6-section proposal and 3-minute demo video using your Reference ID:\n")
+		b.WriteString("Submit your 6-section proposal and 3-minute demo video using your Reference ID & Teacher PIN:\n")
 		b.WriteString(projectsURL + "\n\n")
 	}
 
@@ -305,8 +318,18 @@ func buildHTML(data EvolveRegistrationEmailData, quizURL, projectsURL, resultsUR
 		<div style="padding:28px 32px;">
 			<p style="margin:0 0 12px;font-size:14px;">Dear <strong>%s</strong>,</p>
 			<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#374151;">
-				<strong>%s</strong> is officially registered for <strong>Evolve 8.0</strong> (%s track). Please keep your Reference ID safe for all Phase 1 and Phase 2 competition communications.
+				<strong>%s</strong> is officially registered for <strong>Evolve 8.0</strong> (%s track). Please keep your Reference ID and Teacher PIN safe for all Phase 1 and Phase 2 competition communications.
 			</p>
+			<div style="background:#faf6ff;border:1.5px solid #d4c5f9;border-radius:12px;padding:16px 20px;margin:18px 0;">
+				<h3 style="margin:0 0 6px;font-size:12px;color:#3b00b3;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;">Teacher &amp; Registrar Phase 2 Portal Login</h3>
+				<p style="margin:0 0 10px;font-size:12px;color:#4b5563;">Use these credentials to log in at <a href="%s" style="color:#3b00b3;font-weight:700;">%s</a> to submit project proposals and update student Phase 2 video links.</p>
+				<table cellpadding="0" cellspacing="0" style="font-size:13px;">
+					<tr>
+						<td style="padding-right:28px;"><span style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;">Reference ID</span><br/><strong style="font-family:monospace;font-size:15px;color:#0d002b;">%s</strong></td>
+						<td><span style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;">Teacher Access PIN</span><br/><strong style="font-family:monospace;font-size:16px;color:#3b00b3;letter-spacing:0.08em;">%s</strong></td>
+					</tr>
+				</table>
+			</div>
 			%s
 			<div style="margin-top:24px;">
 				<a href="%s" style="display:inline-block;margin:8px 8px 0 0;background:#3b00b3;color:#ffffff;text-decoration:none;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:800;">Open Student Exam Portal &rarr;</a>
@@ -325,6 +348,10 @@ func buildHTML(data EvolveRegistrationEmailData, quizURL, projectsURL, resultsUR
 		html.EscapeString(data.CoordinatorName),
 		html.EscapeString(data.SchoolName),
 		html.EscapeString(strings.ToUpper(data.Track)),
+		html.EscapeString(projectsURL),
+		html.EscapeString(projectsURL),
+		html.EscapeString(data.ReferenceID),
+		html.EscapeString(data.AccessPIN),
 		studentBlock,
 		html.EscapeString(quizURL),
 		projectCTA,

@@ -1230,7 +1230,7 @@ export default function EvolvePage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
-            className="mx-auto max-w-2xl text-center mb-10"
+            className="no-print mx-auto max-w-2xl text-center mb-10"
           >
             <motion.span
               variants={riseUp}
@@ -1280,7 +1280,7 @@ export default function EvolvePage() {
             viewport={{ once: true, amount: 0.3 }}
             variants={riseUp}
             custom={0.2}
-            className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-[#100038] p-5 text-white shadow-lg"
+            className="no-print mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-[#100038] p-5 text-white shadow-lg"
           >
             <div>
               <p className="text-sm font-extrabold">

@@ -58,6 +58,17 @@ body {
     display: none !important;
   }
 
+  /* Strip padding/background from ancestor containers so the slip starts at top */
+  body:has(#evolve-registration-slip) section,
+  body:has(#evolve-registration-slip) section > div,
+  body:has(#evolve-registration-slip) main {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
   body:has(#evolve-registration-slip) {
     margin: 0 !important;
     padding: 0 !important;
