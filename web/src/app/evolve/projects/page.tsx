@@ -584,7 +584,7 @@ export default function EvolveProjectsPortalPage() {
         <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9dff13]/30 bg-white/5 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#9dff13]">
             <Sparkles className="h-3.5 w-3.5" />
-            Teacher / Registrar Portal · Phase 2 Student Videos &amp; Proposals
+            Teacher / Registrar Portal · Phase 2 Student Videos
           </span>
           <h1 className="mt-4 text-3xl sm:text-4xl font-extrabold">
             Teacher &amp; Registrar{" "}
@@ -743,7 +743,7 @@ export default function EvolveProjectsPortalPage() {
               }`}
             >
               <FileText className="h-4 w-4" />
-              <span>Team Project Proposal &amp; Video</span>
+              <span>Team Project Video Submission</span>
             </button>
             <button
               type="button"
@@ -1359,91 +1359,6 @@ export default function EvolveProjectsPortalPage() {
               </div>
             </div>
 
-            {/* Sections 2-6: Official Proposal With Live Word Counter */}
-            <div className="border-t border-gray-100 pt-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#3b00b3]">
-                  Sections 2–6 · Written Proposal ({category})
-                </span>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-extrabold ${
-                    overLimit
-                      ? "bg-red-100 text-red-700"
-                      : "bg-[#100038] text-[#9dff13]"
-                  }`}
-                >
-                  Total Words: {totalWords} / {limits.total}
-                </span>
-              </div>
-
-              {(
-                [
-                  {
-                    label: "2. The Problem",
-                    hint: "What problem will you solve, who is affected, and which SDG does it link to?",
-                    val: problemStatement,
-                    setter: setProblemStatement,
-                    count: counts.problem,
-                    max: limits.problem,
-                  },
-                  {
-                    label: "3. Our Solution",
-                    hint: "What will you build and how will it help?",
-                    val: solutionSummary,
-                    setter: setSolutionSummary,
-                    count: counts.solution,
-                    max: limits.solution,
-                  },
-                  {
-                    label: "4. How It Works",
-                    hint: "Main tools, parts, software, or AI methods you will use.",
-                    val: howItWorks,
-                    setter: setHowItWorks,
-                    count: counts.how,
-                    max: limits.how,
-                  },
-                  {
-                    label: "5. Expected Impact",
-                    hint: "Who benefits and how will you know it works?",
-                    val: expectedImpact,
-                    setter: setExpectedImpact,
-                    count: counts.impact,
-                    max: limits.impact,
-                  },
-                  {
-                    label: "6. Plan and Milestones",
-                    hint: "3 or 4 milestones with the pupil responsible for each.",
-                    val: milestones,
-                    setter: setMilestones,
-                    count: counts.milestones,
-                    max: limits.milestones,
-                  },
-                ] as const
-              ).map((sec) => (
-                <div key={sec.label}>
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-extrabold text-[#0d002b]">
-                      {sec.label}
-                    </label>
-                    <span
-                      className={`text-[11px] font-bold ${
-                        sec.count > sec.max ? "text-amber-700" : "text-gray-400"
-                      }`}
-                    >
-                      {sec.count} / {sec.max} words
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-gray-500">{sec.hint}</p>
-                  <textarea
-                    rows={3}
-                    value={sec.val}
-                    onChange={(e) => sec.setter(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#faf9ff] px-3.5 py-2.5 text-xs sm:text-sm focus:border-[#3b00b3] focus:bg-white focus:outline-none"
-                  />
-                </div>
-              ))}
-            </div>
-
             {/* 3-Minute Demo Video URL */}
             <div className="border-t border-gray-100 pt-6">
               <label className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#3b00b3]">
@@ -1470,7 +1385,7 @@ export default function EvolveProjectsPortalPage() {
               </p>
               <button
                 type="submit"
-                disabled={submitting || overLimit}
+                disabled={submitting}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#3b00b3] px-6 py-3.5 text-xs sm:text-sm font-extrabold text-white shadow-lg hover:bg-[#9dff13] hover:text-[#0d002b] transition-colors disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
